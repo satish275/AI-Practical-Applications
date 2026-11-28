@@ -21,6 +21,10 @@ A collection of 12 runnable Artificial Intelligence practicals, with a Flask web
 
 Twelve individual, terminal-runnable programs are in [standalone_practicals](standalone_practicals/README.md). They include the hospital A* delivery robot and Tic-Tac-Toe game from the supplied Practical 3 and 4 PDF.
 
+## Interactive applications
+
+Each practical also has its own interactive Streamlit app with a separate logic module, requirements, README, and Windows launcher. Start at [practical_apps](practical_apps/README.md) and open the practical folder you want to run.
+
 ## Run the web application
 
 Requires Python 3.10 or newer.
