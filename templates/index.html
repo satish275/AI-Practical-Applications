@@ -1,0 +1,106 @@
+{% extends "base.html" %}
+
+{% block title %}AI Practical Laboratory – 12 Practical Programs{% endblock %}
+
+{% block content %}
+<section class="hero-banner">
+    <div class="container text-center position-relative">
+        <span class="hero-kicker"><i class="fas fa-wand-magic-sparkles"></i> College AI Laboratory Curriculum</span>
+        <h1 class="hero-title display-5">Learn AI by Doing — 12 Interactive Practicals</h1>
+        <p class="hero-subtitle">
+            Flip between animated UI sandboxes and real console programs. Every practical includes a real-life scenario, live output, and viva-ready theory.
+        </p>
+
+        <div class="row justify-content-center">
+            <div class="col-md-8 col-lg-6">
+                <div class="progress-shell text-start">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <span class="small fw-bold text-dark"><i class="fas fa-tasks text-success me-1"></i> Your Lab Progress</span>
+                        <span class="small text-muted"><span id="statsCompletedCount" class="fw-bold text-success">0</span> / 12 Completed</span>
+                    </div>
+                    <div class="progress">
+                        <div id="overallProgressBar" class="progress-bar progress-bar-striped progress-bar-animated" style="width: 0%"></div>
+                    </div>
+                    <div class="d-flex justify-content-between mt-2 small text-muted">
+                        <span><span id="statsInProgressCount" class="fw-bold" style="color:#9a6700">0</span> In Progress</span>
+                        <span>Tap status pills on cards to track progress</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="filter-bar">
+    <div class="container">
+        <div class="row g-3 align-items-center">
+            <div class="col-lg-5">
+                <div class="input-group">
+                    <span class="input-group-text bg-white border-end-0"><i class="fas fa-search text-muted"></i></span>
+                    <input type="text" id="practicalSearchInput" class="form-control border-start-0" placeholder="Search practicals (BFS, CSP, Minimax, Bayesian...)">
+                </div>
+            </div>
+            <div class="col-lg-7">
+                <div class="d-flex flex-wrap gap-1 justify-content-lg-end">
+                    <button class="btn btn-sm btn-primary category-filter-btn active" data-category="all">All (12)</button>
+                    <button class="btn btn-sm btn-outline-secondary category-filter-btn" data-category="agents">Agents</button>
+                    <button class="btn btn-sm btn-outline-secondary category-filter-btn" data-category="search">Search</button>
+                    <button class="btn btn-sm btn-outline-secondary category-filter-btn" data-category="game ai">Game AI</button>
+                    <button class="btn btn-sm btn-outline-secondary category-filter-btn" data-category="knowledge representation">Expert System</button>
+                    <button class="btn btn-sm btn-outline-secondary category-filter-btn" data-category="csp">CSP</button>
+                    <button class="btn btn-sm btn-outline-secondary category-filter-btn" data-category="probability">Bayesian</button>
+                    <button class="btn btn-sm btn-outline-secondary category-filter-btn" data-category="applied nlp">NLP</button>
+                    <button class="btn btn-sm btn-outline-secondary category-filter-btn" data-category="planning">Planning</button>
+                    <button class="btn btn-sm btn-outline-secondary category-filter-btn" data-category="decision making">MDP</button>
+                    <button class="btn btn-sm btn-outline-secondary category-filter-btn" data-category="logic">Logic</button>
+                    <button class="btn btn-sm btn-outline-secondary category-filter-btn" data-category="machine learning">ML</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="py-5">
+    <div class="container">
+        <div class="row g-4" id="practicalCardsGrid">
+            {% for id, p in practicals.items() %}
+            <div class="col-md-6 col-lg-4 practical-card-col anim-fade-up"
+                 data-title="{{ p.title }}"
+                 data-category="{{ p.category }}"
+                 data-tags="{{ p.category }} {{ p.libraries[0].name }}"
+                 style="animation-delay: {{ (loop.index0 % 6) * 0.05 }}s">
+                <div class="practical-card">
+                    <div class="card-header-custom d-flex justify-content-between align-items-start">
+                        <div>
+                            <span class="practical-number">{{ p.number_str }}</span>
+                            <h5 class="card-title-custom mb-0">{{ p.title }}</h5>
+                        </div>
+                        <span class="progress-pill status-not-started" data-practical-id="{{ p.id }}" title="Click to cycle status">
+                            ○ Not Started
+                        </span>
+                    </div>
+                    <div class="card-body-custom">
+                        <p class="card-desc">{{ p.short_description }}</p>
+                        <div class="d-flex flex-wrap gap-2 mb-2">
+                            <span class="tag-badge tag-topic"><i class="fas fa-brain"></i> {{ p.category }}</span>
+                            <span class="tag-badge tag-lib"><i class="fab fa-python"></i> {{ p.libraries[0].name }}</span>
+                        </div>
+                        <p class="small text-muted mb-0"><i class="fas fa-globe me-1 text-success"></i>{{ p.real_life_example[:90] }}{% if p.real_life_example|length > 90 %}…{% endif %}</p>
+                    </div>
+                    <div class="card-footer-custom">
+                        <div class="d-flex gap-2">
+                            <a href="/practical/{{ p.id }}" class="btn btn-sm btn-primary-custom flex-grow-1 text-center">
+                                <i class="fas fa-play-circle me-1"></i> Open Lab
+                            </a>
+                            <a href="/practical/{{ p.id }}#theory" class="btn btn-sm btn-outline-custom" title="Theory & Viva">
+                                <i class="fas fa-book-open"></i>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endblock %}

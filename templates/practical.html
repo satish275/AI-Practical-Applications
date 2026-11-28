@@ -1,0 +1,1509 @@
+{% extends "base.html" %}
+
+{% block title %}{{ p.number_str }}: {{ p.title }} – AI Practical Laboratory{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <nav aria-label="breadcrumb" class="mb-3">
+        <ol class="breadcrumb small mb-0">
+            <li class="breadcrumb-item"><a href="/" class="text-decoration-none">AI Laboratory</a></li>
+            <li class="breadcrumb-item"><span>{{ p.category }}</span></li>
+            <li class="breadcrumb-item active" aria-current="page">{{ p.number_str }}</li>
+        </ol>
+    </nav>
+
+    <div class="practical-hero mb-3">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+            <span class="tag-badge tag-topic">{{ p.number_str }}</span>
+            <span class="progress-pill status-not-started" data-practical-id="{{ p.id }}">○ Not Started</span>
+        </div>
+        <h2 class="fw-bold mb-2">{{ p.title }}</h2>
+        <p class="text-muted mb-3">{{ p.syllabus_definition }}</p>
+        <div class="d-flex flex-wrap gap-2 align-items-center">
+            <span class="tag-badge tag-topic"><i class="fas fa-layer-group"></i> {{ p.category }}</span>
+            <span class="tag-badge tag-lib"><i class="fab fa-python"></i> {{ p.libraries[0].name }}</span>
+        </div>
+    </div>
+
+    <div class="mode-toggle-shell" id="modeToggleShell">
+        <div class="mode-copy">
+            <strong id="modeTitle">UI Mode ON</strong>
+            <span id="modeHint">Interactive program + animated real-life UI output</span>
+        </div>
+        <div class="mode-switch">
+            <span class="mode-label" id="labelNonUi">Non-UI</span>
+            <div class="form-check form-switch m-0">
+                <input class="form-check-input" type="checkbox" role="switch" id="uiModeToggle" checked>
+            </div>
+            <span class="mode-label active" id="labelUi">UI</span>
+        </div>
+    </div>
+
+    <div class="real-life-panel">
+        <div class="real-life-kicker"><i class="fas fa-globe"></i> Real-Life Example</div>
+        <h5 class="fw-bold mb-2">{{ p.real_life_example.split(':')[0] }}</h5>
+        <p>{{ p.real_life_example }}</p>
+    </div>
+
+    <div id="uiModePanel" class="mode-panel">
+        <div class="sandbox-card">
+            <div class="sandbox-title">
+                <span><i class="fas fa-sliders-h me-2" style="color:var(--teal)"></i>Interactive UI Laboratory</span>
+                <div class="d-flex flex-wrap gap-2">
+                    <button type="button" class="btn btn-sm btn-outline-custom" onclick="window.loadExampleP{{ p.id }}()">
+                        <i class="fas fa-magic me-1"></i> Load Example
+                    </button>
+                    {% if p.id == 2 %}
+                    <button type="button" id="btnRunPractical" class="btn btn-sm btn-primary-custom" onclick="window.findRouteP2()">
+                        <i class="fas fa-search me-1"></i> Find Route
+                    </button>
+                    <button type="button" class="btn btn-sm btn-outline-custom" onclick="window.compareAllP2()">
+                        <i class="fas fa-balance-scale me-1"></i> Compare All
+                    </button>
+                    {% elif p.id == 3 %}
+                    <button type="button" id="btnRunPractical" class="btn btn-sm btn-primary-custom" onclick="window.findRouteP3()">
+                        <i class="fas fa-search me-1"></i> Find Optimal Route
+                    </button>
+                    <button type="button" class="btn btn-sm btn-outline-custom" onclick="window.compareHeuristicsP3()">
+                        <i class="fas fa-chart-bar me-1"></i> Compare Heuristics
+                    </button>
+                    {% elif p.id == 4 %}
+                    <button type="button" id="btnRunPractical" class="btn btn-sm btn-primary-custom" onclick="window.showGameSelectP4()">
+                        <i class="fas fa-gamepad me-1"></i> Game Selection
+                    </button>
+                    <button type="button" class="btn btn-sm btn-restart" onclick="window.restartGameP4()">
+                        <i class="fas fa-redo me-1"></i> Restart Game
+                    </button>
+                    {% elif p.id == 7 %}
+                    <button type="button" id="btnRunPractical" class="btn btn-sm btn-primary-custom" onclick="window.runP7()">
+                        <i class="fas fa-search me-1"></i> Analyze Risk
+                    </button>
+                    <button type="button" class="btn btn-sm btn-outline-custom" onclick="window.recalcWhatIfP7()">
+                        <i class="fas fa-sync-alt me-1"></i> Re-Calculate (What-If)
+                    </button>
+                    <button type="button" class="btn btn-sm btn-outline-custom" onclick="window.toggleNetworkP7()">
+                        <i class="fas fa-project-diagram me-1"></i> View Bayesian Network
+                    </button>
+                    {% elif p.id == 8 %}
+                    <button type="button" id="btnRunPractical" class="btn btn-sm btn-primary-custom" onclick="window.runP8()">
+                        <i class="fas fa-search me-1"></i> Analyze Ticket
+                    </button>
+                    <button type="button" class="btn btn-sm btn-outline-custom" onclick="window.showP8Tab('ethics')">
+                        <i class="fas fa-balance-scale me-1"></i> Ethics
+                    </button>
+                    {% elif p.id == 9 %}
+                    <button type="button" id="btnRunPractical" class="btn btn-sm btn-primary-custom" onclick="window.runP9()">
+                        <i class="fas fa-robot me-1"></i> Generate Plan
+                    </button>
+                    <button type="button" class="btn btn-sm btn-outline-custom" onclick="window.executeP9()">
+                        <i class="fas fa-play me-1"></i> Execute Plan
+                    </button>
+                    {% else %}
+                    <button type="button" id="btnRunPractical" class="btn btn-sm btn-primary-custom" onclick="window.runP{{ p.id }}()">
+                        <i class="fas fa-play me-1"></i> Run Algorithm
+                    </button>
+                    {% endif %}
+                    <button type="button" class="btn btn-sm btn-outline-danger" onclick="window.resetP{{ p.id }}()">
+                        <i class="fas fa-undo me-1"></i> Reset
+                    </button>
+                </div>
+            </div>
+
+            <div class="controls-panel">
+{% if p.id == 1 %}
+                    <div class="delivery-banner mb-3">
+                        <div class="fw-bold">🤖 ANIMATED CLEANING ROBOT</div>
+                        <div class="small opacity-90">Sense → Think → Act → Clean · Smart Hotel Room Agent</div>
+                    </div>
+                    <div class="row g-3 align-items-center">
+                        <div class="col-md-3">
+                            <label class="form-label fw-bold small">Agent Architecture:</label>
+                            <select id="p1_agent_type" class="form-select form-select-sm">
+                                <option value="reflex">Simple Reflex Agent</option>
+                                <option value="goal" selected>Goal-Based Agent</option>
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label fw-bold small">Room Temperature:</label>
+                            <div class="d-flex align-items-center gap-2">
+                                <input type="range" class="form-range" id="p1_temp" min="15" max="35" step="0.5" value="29">
+                                <span id="p1_temp_val" class="badge bg-secondary font-monospace">29.0°C</span>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label fw-bold small">Target Comfort Temp:</label>
+                            <input type="number" id="p1_target_temp" class="form-control form-control-sm" value="22.0" step="0.5">
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label fw-bold small">Floor Sensor:</label>
+                            <div class="form-check form-switch mt-1">
+                                <input class="form-check-input" type="checkbox" id="p1_dirty" checked>
+                                <label class="form-check-label small" for="p1_dirty">Dust Detected (Dirty Room)</label>
+                            </div>
+                        </div>
+                    </div>
+
+                    {% elif p.id == 2 %}
+                    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+                        <div class="delivery-banner flex-grow-1 mb-0 py-2">
+                            <div class="fw-bold" id="p2_header_title">🚚 AI DELIVERY ROUTE PLANNER</div>
+                            <div class="small opacity-90" id="p2_header_sub">BFS · DFS · Uniform-Cost Search on a real road network</div>
+                        </div>
+                        <div class="btn-group btn-group-sm" role="group">
+                            <button type="button" class="btn btn-outline-primary active" id="p2_mode_route_btn" onclick="window.setPractical2Mode('route')">
+                                <i class="fas fa-truck me-1"></i> Delivery Route
+                            </button>
+                            <button type="button" class="btn btn-outline-info" id="p2_mode_water_btn" onclick="window.setPractical2Mode('water')">
+                                <i class="fas fa-tint me-1"></i> Animated Water Tank (DLS)
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- P2 Mode: Route Planner -->
+                    <div id="p2_route_controls">
+                        <div class="row g-3">
+                            <div class="col-md-4">
+                                <label class="form-label fw-bold small">Start Location</label>
+                                <select id="p2_start" class="form-select form-select-sm">
+                                    <option value="Warehouse" selected>Warehouse</option>
+                                    <option value="Hospital">Hospital</option>
+                                    <option value="School">School</option>
+                                    <option value="Railway Station">Railway Station</option>
+                                    <option value="Mall">Mall</option>
+                                    <option value="Office">Office</option>
+                                    <option value="Market">Market</option>
+                                </select>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label fw-bold small">Destination</label>
+                                <select id="p2_goal" class="form-select form-select-sm">
+                                    <option value="Warehouse">Warehouse</option>
+                                    <option value="Hospital">Hospital</option>
+                                    <option value="School">School</option>
+                                    <option value="Railway Station">Railway Station</option>
+                                    <option value="Mall">Mall</option>
+                                    <option value="Office">Office</option>
+                                    <option value="Market" selected>Market</option>
+                                </select>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label fw-bold small">Search Algorithm</label>
+                                <div class="algo-radio-group">
+                                    <label class="algo-radio"><input type="radio" name="p2_algo" value="bfs"> BFS</label>
+                                    <label class="algo-radio"><input type="radio" name="p2_algo" value="dfs"> DFS</label>
+                                    <label class="algo-radio"><input type="radio" name="p2_algo" value="ucs" checked> Uniform-Cost Search</label>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="d-flex flex-wrap gap-2 mt-3">
+                            <button type="button" class="btn btn-sm btn-primary-custom" onclick="window.findRouteP2()">
+                                <i class="fas fa-search me-1"></i> Find Route
+                            </button>
+                            <button type="button" class="btn btn-sm btn-outline-custom" onclick="window.compareAllP2()">
+                                <i class="fas fa-balance-scale me-1"></i> Compare All Algorithms
+                            </button>
+                            <button type="button" class="btn btn-sm btn-outline-secondary" onclick="window.setPractical2Mode('water'); window.showDlsWaterTankP2();">
+                                <i class="fas fa-tint me-1"></i> Animated Water Tank (DLS)
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- P2 Mode: Animated Water Tank with Signal using DLS -->
+                    <div id="p2_water_controls" style="display:none;">
+                        <div class="row g-3 align-items-end">
+                            <div class="col-md-3">
+                                <label class="form-label fw-bold small"><i class="fas fa-bullseye text-primary me-1"></i>Target Volume</label>
+                                <select id="p2_dls_goal" class="form-select form-select-sm" onchange="window.updateWaterTankGoal()">
+                                    <option value="4" selected>4 Litres in Tank A (Goal)</option>
+                                    <option value="1">1 Litre in Tank A</option>
+                                    <option value="2">2 Litres in Tank A</option>
+                                    <option value="3">3 Litres in Tank A</option>
+                                    <option value="5">5 Litres in Tank A (Full)</option>
+                                </select>
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label fw-bold small"><i class="fas fa-layer-group text-info me-1"></i>DLS Depth Limit</label>
+                                <select id="p2_dls_limit" class="form-select form-select-sm">
+                                    <option value="4">Limit = 4 (Cutoff Test)</option>
+                                    <option value="6" selected>Limit = 6 (Optimal)</option>
+                                    <option value="8">Limit = 8 (Deep)</option>
+                                    <option value="10">Limit = 10 (Wide)</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="d-flex flex-wrap gap-2">
+                                    <button type="button" class="btn btn-sm btn-primary-custom" onclick="window.runDlsSolverP2()">
+                                        <i class="fas fa-magic me-1"></i> Solve with DLS & Animate
+                                    </button>
+                                    <button type="button" class="btn btn-sm btn-outline-danger" onclick="window.resetWaterTankP2()">
+                                        <i class="fas fa-redo-alt me-1"></i> Reset Tanks
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Manual Add / Remove Water Quick Bar -->
+                        <div class="mt-3 p-2 bg-light border rounded-3 d-flex flex-wrap align-items-center justify-content-between gap-2">
+                            <span class="small fw-bold text-secondary"><i class="fas fa-hand-pointer me-1"></i>Manual Controls:</span>
+                            <div class="btn-group btn-group-sm">
+                                <button type="button" class="btn btn-outline-primary" onclick="window.manualAddWater('A')" title="Add water to Tank A">
+                                    <i class="fas fa-plus-circle me-1"></i> Add Water (Tank A)
+                                </button>
+                                <button type="button" class="btn btn-outline-secondary" onclick="window.manualRemoveWater('A')" title="Remove water from Tank A">
+                                    <i class="fas fa-minus-circle me-1"></i> Remove Water (Tank A)
+                                </button>
+                            </div>
+                            <div class="btn-group btn-group-sm">
+                                <button type="button" class="btn btn-outline-info" onclick="window.manualAddWater('B')" title="Add water to Tank B">
+                                    <i class="fas fa-plus-circle me-1"></i> Add Water (Tank B)
+                                </button>
+                                <button type="button" class="btn btn-outline-secondary" onclick="window.manualRemoveWater('B')" title="Remove water from Tank B">
+                                    <i class="fas fa-minus-circle me-1"></i> Remove Water (Tank B)
+                                </button>
+                            </div>
+                            <div class="btn-group btn-group-sm">
+                                <button type="button" class="btn btn-outline-success" onclick="window.manualPourWater('A', 'B')" title="Pour from Tank A to Tank B">
+                                    <i class="fas fa-exchange-alt me-1"></i> Pour A ➔ B
+                                </button>
+                                <button type="button" class="btn btn-outline-success" onclick="window.manualPourWater('B', 'A')" title="Pour from Tank B to Tank A">
+                                    <i class="fas fa-exchange-alt me-1"></i> Pour B ➔ A
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    {% elif p.id == 3 %}
+                    <div class="delivery-banner mb-3">
+                        <div class="fw-bold">🏥 AI HOSPITAL PATH PLANNER</div>
+                        <div class="small opacity-90">A* Heuristic Search · Urgent medicine: Pharmacy → Emergency Ward</div>
+                    </div>
+                    <div class="row g-3">
+                        <div class="col-md-4">
+                            <label class="form-label fw-bold small">Start Location</label>
+                            <select id="p3_start" class="form-select form-select-sm">
+                                <option value="Pharmacy" selected>Pharmacy</option>
+                                <option value="Reception">Reception</option>
+                                <option value="Ward A">Ward A</option>
+                                <option value="Ward B">Ward B</option>
+                                <option value="Laboratory">Laboratory</option>
+                                <option value="Emergency">Emergency</option>
+                                <option value="ICU">ICU</option>
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-bold small">Destination</label>
+                            <select id="p3_goal" class="form-select form-select-sm">
+                                <option value="Pharmacy">Pharmacy</option>
+                                <option value="Reception">Reception</option>
+                                <option value="Ward A">Ward A</option>
+                                <option value="Ward B">Ward B</option>
+                                <option value="Laboratory">Laboratory</option>
+                                <option value="Emergency" selected>Emergency</option>
+                                <option value="ICU">ICU</option>
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-bold small">Select Heuristic</label>
+                            <div class="algo-radio-group">
+                                <label class="algo-radio"><input type="radio" name="p3_heuristic" value="zero"> Zero Heuristic</label>
+                                <label class="algo-radio"><input type="radio" name="p3_heuristic" value="manhattan" checked> Manhattan Distance</label>
+                                <label class="algo-radio"><input type="radio" name="p3_heuristic" value="euclidean"> Euclidean Distance</label>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="d-flex flex-wrap gap-2 mt-3">
+                        <button type="button" class="btn btn-sm btn-primary-custom" onclick="window.findRouteP3()">
+                            <i class="fas fa-search me-1"></i> Find Optimal Route
+                        </button>
+                        <button type="button" class="btn btn-sm btn-outline-custom" onclick="window.compareHeuristicsP3()">
+                            <i class="fas fa-chart-bar me-1"></i> Compare Heuristics
+                        </button>
+                    </div>
+                    <div class="small text-muted mt-2">
+                        <b>f(n) = g(n) + h(n)</b> · g = actual corridor cost · h = estimated remaining distance · Zero heuristic makes A* behave like UCS
+                    </div>
+
+                    {% elif p.id == 4 %}
+                    <div class="delivery-banner mb-3">
+                        <div class="fw-bold">🎮 AI GAME ARENA</div>
+                        <div class="small opacity-90">Play against an AI agent · Minimax + Alpha-Beta Pruning</div>
+                    </div>
+                    <div class="row g-3 mb-2">
+                        <div class="col-md-4">
+                            <label class="form-label fw-bold small">AI Algorithm</label>
+                            <div class="algo-radio-group">
+                                <label class="algo-radio"><input type="radio" name="p4_algo" value="minimax"> Minimax</label>
+                                <label class="algo-radio"><input type="radio" name="p4_algo" value="alphabeta" checked> Alpha-Beta Pruning</label>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-bold small">Difficulty</label>
+                            <div class="algo-radio-group">
+                                <label class="algo-radio"><input type="radio" name="p4_diff" value="easy"> Easy</label>
+                                <label class="algo-radio"><input type="radio" name="p4_diff" value="medium"> Medium</label>
+                                <label class="algo-radio"><input type="radio" name="p4_diff" value="hard" checked> Hard</label>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-bold small">Game Status</label>
+                            <div id="p4_status"><span class="badge bg-primary">Select a game to play</span></div>
+                        </div>
+                    </div>
+                    <div class="scoreboard mb-2" id="p4_scoreboard">
+                        <span><b>Human</b> <em id="p4_score_human">0</em></span>
+                        <span><b>AI</b> <em id="p4_score_ai">0</em></span>
+                        <span><b>Draw</b> <em id="p4_score_draw">0</em></span>
+                    </div>
+
+                    {% elif p.id == 5 %}
+                    <div class="delivery-banner mb-3">
+                        <div class="fw-bold">🧠 AI DECISION ARENA</div>
+                        <div class="small opacity-90">Rule-based expert systems · Loan · Traffic · Machine Maintenance</div>
+                    </div>
+                    <div id="p5_app_select" class="row g-3 mb-2">
+                        <div class="col-md-4">
+                            <button type="button" class="btn w-100 btn-outline-custom p5-app-btn active" data-app="loan" onclick="window.selectP5App('loan')">
+                                🏦 Loan Eligibility Advisor
+                            </button>
+                        </div>
+                        <div class="col-md-4">
+                            <button type="button" class="btn w-100 btn-outline-custom p5-app-btn" data-app="traffic" onclick="window.selectP5App('traffic')">
+                                🚦 Traffic Signal Decision
+                            </button>
+                        </div>
+                        <div class="col-md-4">
+                            <button type="button" class="btn w-100 btn-outline-custom p5-app-btn" data-app="maintenance" onclick="window.selectP5App('maintenance')">
+                                🏭 Machine Maintenance
+                            </button>
+                        </div>
+                    </div>
+                    <div id="p5_forms_root">
+                        <!-- forms injected by JS -->
+                    </div>
+
+                    {% elif p.id == 6 %}
+                    <div class="delivery-banner mb-3">
+                        <div class="fw-bold">🎓 AI EXAM TIMETABLE GENERATOR</div>
+                        <div class="small opacity-90">CSP + BACKTRACKING + CONSISTENCY CHECKING</div>
+                    </div>
+
+                    <h6 class="fw-bold mb-2">EXAMINATION SETUP (editable inputs)</h6>
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-3">
+                            <label class="form-label fw-bold small">Number of Subjects</label>
+                            <select id="p6_nsubj" class="form-select form-select-sm">
+                                <option value="4">4 subjects</option>
+                                <option value="5">5 subjects</option>
+                                <option value="6" selected>6 subjects</option>
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label fw-bold small">Room Set</label>
+                            <select id="p6_nrooms" class="form-select form-select-sm">
+                                <option value="2">2 rooms (A,B)</option>
+                                <option value="3" selected>3 rooms (A,B,C)</option>
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label fw-bold small">Days / Slots</label>
+                            <select id="p6_nslots" class="form-select form-select-sm">
+                                <option value="4">2 days × 2 slots</option>
+                                <option value="6" selected>3 days × 2 slots</option>
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label fw-bold small">Max Exams / Group / Day</label>
+                            <input type="number" class="form-control form-control-sm" id="p6_maxday" value="2" min="1" max="3">
+                        </div>
+                    </div>
+
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-4">
+                            <label class="form-label fw-bold small">Student Groups</label>
+                            <ul class="small mb-0 ps-3" id="p6_groups">
+                                <li>BCA Sem 5</li>
+                                <li>MCA Sem 5</li>
+                                <li>B.Tech Sem 5</li>
+                            </ul>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-bold small">Rooms &amp; Capacity</label>
+                            <ul class="small mb-0 ps-3">
+                                <li>Room A → 60 students</li>
+                                <li>Room B → 40 students</li>
+                                <li>Room C → 30 students</li>
+                            </ul>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-bold small">Time Slots</label>
+                            <ul class="small mb-0 ps-3">
+                                <li>09:00 AM – 12:00 PM</li>
+                                <li>02:00 PM – 05:00 PM</li>
+                                <li>Days: Mon / Tue / Wed</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <h6 class="fw-bold mb-2">SUBJECT CONFIGURATION</h6>
+                    <div class="table-responsive mb-2">
+                        <table class="table table-sm table-bordered table-custom mb-0" id="p6_subject_table">
+                            <thead>
+                                <tr><th>Subject</th><th>Students</th><th>Duration</th><th>Group</th></tr>
+                            </thead>
+                            <tbody>
+                                <tr><td>Artificial Intelligence (AI)</td><td>55</td><td>3 Hours</td><td>BCA Sem 5</td></tr>
+                                <tr><td>Machine Learning (ML)</td><td>50</td><td>3 Hours</td><td>BCA Sem 5</td></tr>
+                                <tr><td>Database Management (DBMS)</td><td>45</td><td>3 Hours</td><td>MCA Sem 5</td></tr>
+                                <tr><td>Computer Networks (CN)</td><td>40</td><td>3 Hours</td><td>B.Tech Sem 5</td></tr>
+                                <tr><td>Python Programming</td><td>35</td><td>3 Hours</td><td>MCA Sem 5</td></tr>
+                                <tr><td>Data Science</td><td>30</td><td>3 Hours</td><td>B.Tech Sem 5</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div class="alert alert-light border small mb-3">
+                        <b>CSP Constraints:</b>
+                        (1) No room conflict &nbsp;·&nbsp;
+                        (2) No student-group clash &nbsp;·&nbsp;
+                        (3) Room capacity &nbsp;·&nbsp;
+                        (4) Subject assigned once &nbsp;·&nbsp;
+                        (5) Max exams per day &nbsp;·&nbsp;
+                        (6) Morning/Afternoon gap allowed
+                    </div>
+
+                    <div class="d-flex flex-wrap gap-2">
+                        <button type="button" class="btn btn-sm btn-primary-custom" onclick="window.runP6()">
+                            <i class="fas fa-calendar-check me-1"></i> Generate Timetable
+                        </button>
+                        <button type="button" class="btn btn-sm btn-outline-custom" onclick="window.showTraceP6()">
+                            <i class="fas fa-search me-1"></i> Show Solving Process
+                        </button>
+                        <button type="button" class="btn btn-sm btn-outline-danger" onclick="window.resetP6()">
+                            🔄 Reset
+                        </button>
+                    </div>
+                    <select id="p6_problem_type" class="d-none"><option value="exam_timetable" selected>exam</option></select>
+                    <select id="p6_num_colors" class="d-none"><option value="3" selected>3</option></select>
+
+                    {% elif p.id == 7 %}
+                    <div class="delivery-banner mb-3">
+                        <div class="fw-bold">🏥 AI HEALTH RISK ANALYZER</div>
+                        <div class="small opacity-90">Bayesian Network Prediction System · Educational demonstration (not a medical diagnosis)</div>
+                    </div>
+
+                    <div class="row g-2 mb-3">
+                        <div class="col-md-6">
+                            <button type="button" class="btn w-100 btn-outline-custom p7-app-btn active" data-app="health" onclick="window.selectP7App('health')">
+                                🏥 Health Risk Prediction
+                            </button>
+                        </div>
+                        <div class="col-md-6">
+                            <button type="button" class="btn w-100 btn-outline-custom p7-app-btn" data-app="machine" onclick="window.selectP7App('machine')">
+                                🏭 Machine Failure Prediction
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="alert alert-warning border small py-2 mb-3">
+                        <b>Important:</b> Educational probabilistic inference demo using a Bayesian Network.
+                        Not a medical diagnosis, clinical decision tool, or operational maintenance system.
+                    </div>
+
+                    <div id="p7_health_form">
+                        <h6 class="fw-bold mb-2">PATIENT INFORMATION</h6>
+                        <div class="row g-3">
+                            <div class="col-md-4">
+                                <label class="form-label fw-bold small">Age Group</label>
+                                <select id="p7_age_group" class="form-select form-select-sm">
+                                    <option value="&lt;40">&lt;40</option>
+                                    <option value="40-60" selected>40–60</option>
+                                    <option value="60+">60+</option>
+                                </select>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label fw-bold small">Smoking</label>
+                                <select id="p7_smoking" class="form-select form-select-sm">
+                                    <option value="Yes" selected>Yes</option>
+                                    <option value="No">No</option>
+                                </select>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label fw-bold small">Exercise Level</label>
+                                <select id="p7_exercise" class="form-select form-select-sm">
+                                    <option value="Low" selected>Low</option>
+                                    <option value="Medium">Medium</option>
+                                    <option value="High">High</option>
+                                </select>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label fw-bold small">Blood Pressure</label>
+                                <select id="p7_blood_pressure" class="form-select form-select-sm">
+                                    <option value="High" selected>High</option>
+                                    <option value="Normal">Normal</option>
+                                </select>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label fw-bold small">Cholesterol</label>
+                                <select id="p7_cholesterol" class="form-select form-select-sm">
+                                    <option value="High" selected>High</option>
+                                    <option value="Normal">Normal</option>
+                                </select>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label fw-bold small">Family History</label>
+                                <select id="p7_family_history" class="form-select form-select-sm">
+                                    <option value="Yes" selected>Yes</option>
+                                    <option value="No">No</option>
+                                </select>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label fw-bold small">Chest Pain</label>
+                                <select id="p7_chest_pain" class="form-select form-select-sm">
+                                    <option value="No" selected>No</option>
+                                    <option value="Yes">Yes</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="p7_machine_form" class="d-none">
+                        <h6 class="fw-bold mb-2">MACHINE SENSOR EVIDENCE</h6>
+                        <div class="row g-3">
+                            <div class="col-md-4">
+                                <label class="form-label fw-bold small">Temperature</label>
+                                <select id="p7_temperature" class="form-select form-select-sm">
+                                    <option value="High" selected>High</option>
+                                    <option value="Normal">Normal</option>
+                                </select>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label fw-bold small">Vibration</label>
+                                <select id="p7_vibration" class="form-select form-select-sm">
+                                    <option value="High" selected>High</option>
+                                    <option value="Normal">Normal</option>
+                                </select>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label fw-bold small">Pressure</label>
+                                <select id="p7_pressure" class="form-select form-select-sm">
+                                    <option value="Normal" selected>Normal</option>
+                                    <option value="High">High</option>
+                                    <option value="Low">Low</option>
+                                </select>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label fw-bold small">Load</label>
+                                <select id="p7_load" class="form-select form-select-sm">
+                                    <option value="High" selected>High</option>
+                                    <option value="Normal">Normal</option>
+                                </select>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label fw-bold small">Machine Age</label>
+                                <select id="p7_machine_age" class="form-select form-select-sm">
+                                    <option value="Old" selected>Old</option>
+                                    <option value="New">New</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="d-flex flex-wrap gap-2 mt-3">
+                        <button type="button" class="btn btn-sm btn-primary-custom" onclick="window.runP7()">
+                            🔍 Analyze Risk
+                        </button>
+                        <button type="button" class="btn btn-sm btn-outline-custom" onclick="window.recalcWhatIfP7()">
+                            🔄 Re-Calculate
+                        </button>
+                        <button type="button" class="btn btn-sm btn-outline-custom" onclick="window.toggleNetworkP7()">
+                            🧠 View Bayesian Network
+                        </button>
+                        <button type="button" class="btn btn-sm btn-outline-danger" onclick="window.resetP7()">
+                            🔄 Reset
+                        </button>
+                    </div>
+                    <input type="hidden" id="p7_app" value="health">
+
+                    {% elif p.id == 8 %}
+                    <div class="delivery-banner mb-3">
+                        <div class="fw-bold">🤖 AI IT HELPDESK ANALYZER</div>
+                        <div class="small opacity-90">NLP Text Classification · Priority · Explainability · Ethics</div>
+                    </div>
+
+                    <div class="row g-2 mb-3">
+                        <div class="col-md-4">
+                            <button type="button" class="btn w-100 btn-outline-custom p8-tab-btn active" data-tab="ticket" onclick="window.showP8Tab('ticket')">🎫 Ticket Input</button>
+                        </div>
+                        <div class="col-md-4">
+                            <button type="button" class="btn w-100 btn-outline-custom p8-tab-btn" data-tab="history" onclick="window.showP8Tab('history')">📋 History</button>
+                        </div>
+                        <div class="col-md-4">
+                            <button type="button" class="btn w-100 btn-outline-custom p8-tab-btn" data-tab="ethics" onclick="window.showP8Tab('ethics')">⚖️ Ethics</button>
+                        </div>
+                    </div>
+
+                    <div id="p8_tab_ticket">
+                        <h6 class="fw-bold mb-2">Enter Your IT Problem</h6>
+                        <textarea id="p8_ticket_text" class="form-control mb-2" rows="4" placeholder="Describe the IT problem...">My laptop is not connecting to the office Wi-Fi.</textarea>
+                        <div class="d-flex flex-wrap gap-2 mb-2">
+                            <button type="button" class="btn btn-sm btn-primary-custom" onclick="window.runP8()">🔍 Analyze Ticket</button>
+                            <button type="button" class="btn btn-sm btn-outline-danger" onclick="window.resetP8()">🔄 Clear</button>
+                        </div>
+                        <div class="small text-muted mb-1">Example Tickets:</div>
+                        <div class="d-flex flex-wrap gap-2">
+                            <button type="button" class="btn btn-sm btn-outline-secondary" onclick="window.setP8Preset('My laptop is not connecting to the office Wi-Fi.')">Network</button>
+                            <button type="button" class="btn btn-sm btn-outline-secondary" onclick="window.setP8Preset('The office printer is showing an error and is not printing.')">Printer</button>
+                            <button type="button" class="btn btn-sm btn-outline-secondary" onclick="window.setP8Preset('Please install Python and VS Code on my computer.')">Software</button>
+                            <button type="button" class="btn btn-sm btn-outline-secondary" onclick="window.setP8Preset('The production database is down and users cannot access the application.')">Server</button>
+                            <button type="button" class="btn btn-sm btn-outline-secondary" onclick="window.setP8Preset('I forgot my password and cannot log in.')">Account</button>
+                        </div>
+                    </div>
+
+                    <div id="p8_tab_history" class="d-none">
+                        <h6 class="fw-bold mb-2">RECENT TICKETS</h6>
+                        <div id="p8_history_list" class="small text-muted">Analyze tickets to build history.</div>
+                    </div>
+
+                    <div id="p8_tab_ethics" class="d-none">
+                        <h6 class="fw-bold mb-2">AI Ethics Report</h6>
+                        <div id="p8_ethics_body" class="small">Loading ethics guidelines…</div>
+                    </div>
+
+                    {% elif p.id == 9 %}
+                    <div class="delivery-banner mb-3">
+                        <div class="fw-bold">🤖 AI WAREHOUSE ROBOT PLANNER</div>
+                        <div class="small opacity-90">STRIPS + Goal-Stack Planning · configure warehouse → generate → execute</div>
+                    </div>
+
+                    <h6 class="fw-bold mb-2">WAREHOUSE CONFIGURATION (user input)</h6>
+                    <div class="row g-3 mb-2">
+                        <div class="col-md-3">
+                            <label class="form-label fw-bold small">Grid Rows</label>
+                            <input type="number" id="p9_rows" class="form-control form-control-sm" value="7" min="5" max="12">
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label fw-bold small">Grid Cols</label>
+                            <input type="number" id="p9_cols" class="form-control form-control-sm" value="7" min="5" max="12">
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label fw-bold small">Robot Start</label>
+                            <input type="text" id="p9_robot" class="form-control form-control-sm" value="(1,1)" placeholder="(r,c)">
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label fw-bold small">Package Location</label>
+                            <input type="text" id="p9_package" class="form-control form-control-sm" value="(2,5)" placeholder="(r,c)">
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label fw-bold small">Delivery Location</label>
+                            <input type="text" id="p9_delivery" class="form-control form-control-sm" value="(6,6)" placeholder="(r,c)">
+                        </div>
+                        <div class="col-md-5">
+                            <label class="form-label fw-bold small">Obstacles</label>
+                            <input type="text" id="p9_obstacles" class="form-control form-control-sm" value="(2,2), (3,2), (4,2), (4,3)">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-bold small">Planning Goal</label>
+                            <select id="p9_goal" class="form-select form-select-sm">
+                                <option value="deliver_return" selected>Deliver Package + Return to Base</option>
+                                <option value="deliver_only">Deliver Package Only</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="d-flex flex-wrap gap-2 mb-2">
+                        <button type="button" class="btn btn-sm btn-primary-custom" onclick="window.runP9()">🤖 Generate Plan</button>
+                        <button type="button" class="btn btn-sm btn-outline-custom" onclick="window.executeP9()">▶ Execute Plan</button>
+                        <button type="button" class="btn btn-sm btn-outline-custom" onclick="window.pauseP9()">⏸ Pause</button>
+                        <button type="button" class="btn btn-sm btn-outline-custom" onclick="window.nextStepP9()">⏩ Next</button>
+                        <button type="button" class="btn btn-sm btn-outline-danger" onclick="window.resetP9()">🔄 Restart</button>
+                    </div>
+                    <div class="small text-muted mb-0">
+                        Legend: 🤖 Robot · 📦 Package · 🎯 Delivery · 🚧 Obstacle
+                        <span class="ms-2">| Mode:
+                            <select id="p9_problem_type" class="form-select form-select-sm d-inline-block w-auto">
+                                <option value="warehouse_grid" selected>Grid Warehouse (STRIPS + Goal-Stack)</option>
+                                <option value="blocks_world">Blocks World (legacy)</option>
+                            </select>
+                        </span>
+                    </div>
+                    <!-- legacy hidden fields for older JS paths -->
+                    <input type="hidden" id="p9_item" value="PackageA">
+                    <input type="hidden" id="p9_start" value="Storage">
+
+                    {% elif p.id == 10 %}
+                    <div class="delivery-banner mb-3" style="background: linear-gradient(135deg, #15803d, #047857);">
+                        <div class="fw-bold">🌱 SMART IRRIGATION SYSTEM (VALUE ITERATION MDP)</div>
+                        <div class="small opacity-90">Sequential Decision-Making under Uncertainty for Gujarat Farmers · Cotton, Groundnut & Wheat</div>
+                    </div>
+
+                    <!-- Smart Farming Input Panel -->
+                    <div class="p-3 bg-light border rounded-3 mb-3">
+                        <div class="d-flex align-items-center justify-content-between mb-2">
+                            <span class="fw-bold text-success"><i class="fas fa-seedling me-1"></i>Smart Farming Input Panel</span>
+                            <span class="small text-muted">Value Iteration calculates optimal irrigation policy &pi;*(s)</span>
+                        </div>
+                        <div class="row g-3">
+                            <!-- Crop Type -->
+                            <div class="col-md-4">
+                                <label class="form-label fw-bold small"><i class="fas fa-leaf text-success me-1"></i>Crop Type</label>
+                                <select id="p10_crop" class="form-select form-select-sm">
+                                    <option value="Cotton" selected>Cotton (कपास - Gujarat Cash Crop)</option>
+                                    <option value="Groundnut">Groundnut (मूँगफली - Saurashtra)</option>
+                                    <option value="Wheat">Wheat (गेहूँ - Winter Rabi)</option>
+                                </select>
+                            </div>
+
+                            <!-- Soil Moisture -->
+                            <div class="col-md-4">
+                                <label class="form-label fw-bold small">
+                                    <i class="fas fa-tint text-primary me-1"></i>Soil Moisture: <span id="p10_moisture_val" class="badge bg-primary">25% (Dry)</span>
+                                </label>
+                                <input type="range" id="p10_moisture" class="form-range" min="5" max="95" value="25" step="5" oninput="window.updateMoistureLabel(this.value)">
+                                <div class="d-flex justify-content-between text-muted" style="font-size:0.7rem;">
+                                    <span>Very Dry (10%)</span>
+                                    <span>Dry (25%)</span>
+                                    <span>Optimal (50%)</span>
+                                    <span>Wet (75%)</span>
+                                </div>
+                            </div>
+
+                            <!-- Temperature -->
+                            <div class="col-md-4">
+                                <label class="form-label fw-bold small"><i class="fas fa-thermometer-half text-danger me-1"></i>Temperature (&deg;C)</label>
+                                <select id="p10_temp" class="form-select form-select-sm">
+                                    <option value="15">15&deg;C (Cool / Mild)</option>
+                                    <option value="30">30&deg;C (Warm / Moderate)</option>
+                                    <option value="35" selected>35&deg;C (Hot / High Evaporation)</option>
+                                    <option value="45">45&deg;C (Scorching Summer)</option>
+                                </select>
+                            </div>
+
+                            <!-- Rain Forecast -->
+                            <div class="col-md-4">
+                                <label class="form-label fw-bold small"><i class="fas fa-cloud-rain text-info me-1"></i>Rain Forecast Tomorrow</label>
+                                <select id="p10_rain" class="form-select form-select-sm">
+                                    <option value="No rain expected" selected>No rain expected (Dry skies)</option>
+                                    <option value="Rain expected">Rain expected (85% Probability)</option>
+                                </select>
+                            </div>
+
+                            <!-- Water Availability -->
+                            <div class="col-md-4">
+                                <label class="form-label fw-bold small"><i class="fas fa-faucet text-primary me-1"></i>Water Availability</label>
+                                <select id="p10_water_avail" class="form-select form-select-sm">
+                                    <option value="Low">Low (Borewell Scarcity - Water is precious)</option>
+                                    <option value="Medium" selected>Medium (Standard Canal / Well)</option>
+                                    <option value="High">High (Abundant Reservoir access)</option>
+                                </select>
+                            </div>
+
+                            <!-- Crop Growth Stage -->
+                            <div class="col-md-4">
+                                <label class="form-label fw-bold small"><i class="fas fa-chart-line text-warning me-1"></i>Crop Growth Stage</label>
+                                <select id="p10_stage" class="form-select form-select-sm">
+                                    <option value="Seedling">Seedling (Early establishment)</option>
+                                    <option value="Vegetative">Vegetative (Leaf & canopy growth)</option>
+                                    <option value="Flowering" selected>Flowering (Crucial water demand)</option>
+                                    <option value="Maturity">Maturity (Harvest approach)</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- Advanced MDP Hyperparameters Toggle -->
+                        <div class="row g-3 mt-1 pt-2 border-top">
+                            <div class="col-md-4">
+                                <label class="form-label fw-bold small">Discount Factor &gamma; (0.1 to 0.99):</label>
+                                <input type="number" id="p10_gamma" class="form-control form-control-sm" value="0.9" step="0.05" min="0.1" max="0.99">
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label fw-bold small">Living Step Cost R(s, a):</label>
+                                <input type="number" id="p10_living" class="form-control form-control-sm" value="-0.04" step="0.01">
+                            </div>
+                            <div class="col-md-4 d-flex align-items-end">
+                                <button type="button" class="btn btn-sm btn-success w-100 fw-bold py-2" onclick="window.runP10()">
+                                    <i class="fas fa-calculator me-1"></i> Analyze Conditions & Run Value Iteration
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Presets / Student Exploration Scenarios -->
+                        <div class="mt-3 d-flex flex-wrap align-items-center gap-2">
+                            <span class="small fw-bold text-secondary">Demo Scenarios:</span>
+                            <button type="button" class="btn btn-sm btn-outline-secondary" onclick="window.loadP10Scenario(1)">
+                                1. Dry Soil + Rain Expected
+                            </button>
+                            <button type="button" class="btn btn-sm btn-outline-secondary" onclick="window.loadP10Scenario(2)">
+                                2. Dry Soil + Scorching Heat & No Rain
+                            </button>
+                            <button type="button" class="btn btn-sm btn-outline-secondary" onclick="window.loadP10Scenario(3)">
+                                3. Low Water Scarcity
+                            </button>
+                        </div>
+                    </div>
+
+                    {% elif p.id == 11 %}
+                    <div class="delivery-banner mb-3" style="background: linear-gradient(135deg, #065f46 0%, #047857 50%, #0f766e 100%);">
+                        <div class="fw-bold">🌱 AI-BASED CROP DISEASE ADVISORY &amp; FARMING RULE REASONING SYSTEM</div>
+                        <div class="small opacity-90">First-Order Logic (FOL) &amp; Propositional Inference for Gujarat Farmers</div>
+                    </div>
+                    <div class="p-3 bg-light border rounded-3 mb-3">
+                        <div class="row g-3 mb-3">
+                            <div class="col-md-6">
+                                <label class="form-label fw-bold small"><i class="fas fa-map-marker-alt text-danger me-1"></i>Field Identifier (Constant Symbol in FOL):</label>
+                                <input type="text" id="p11_field_name" class="form-control form-control-sm" value="Gujarat_Cotton_FieldA" placeholder="e.g. Field_A, North_Plot">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-bold small"><i class="fas fa-leaf text-success me-1"></i>Crop Type:</label>
+                                <select id="p11_crop_type" class="form-select form-select-sm">
+                                    <option value="Cotton" selected>Cotton (कपास - Saurashtra/Gujarat)</option>
+                                    <option value="Groundnut">Groundnut (मूँगफली)</option>
+                                    <option value="Wheat">Wheat (गेहूँ - Rabi Season)</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <label class="form-label fw-bold small mb-2"><i class="fas fa-clipboard-check text-primary me-1"></i>Farmer Observable Symptoms (Asserted Base Facts):</label>
+                        <div class="row g-2 mb-3">
+                            <div class="col-md-4">
+                                <div class="form-check p-2 bg-white border rounded">
+                                    <input class="form-check-input p11_fact_chk" type="checkbox" value="LEAF_SPOTS" id="p11_f1" checked>
+                                    <label class="form-check-label small fw-bold" for="p11_f1">
+                                        <i class="fas fa-circle text-danger me-1" style="font-size:0.65rem;"></i>Leaf Spots Visible (P)
+                                    </label>
+                                    <small class="d-block text-muted" style="font-size:0.7rem;">Brown spots / necrotic lesions</small>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="form-check p-2 bg-white border rounded">
+                                    <input class="form-check-input p11_fact_chk" type="checkbox" value="HIGH_HUMIDITY" id="p11_f2" checked>
+                                    <label class="form-check-label small fw-bold" for="p11_f2">
+                                        <i class="fas fa-tint text-info me-1" style="font-size:0.65rem;"></i>High Humidity &gt;=80% (H)
+                                    </label>
+                                    <small class="d-block text-muted" style="font-size:0.7rem;">Atmospheric moisture condensation</small>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="form-check p-2 bg-white border rounded">
+                                    <input class="form-check-input p11_fact_chk" type="checkbox" value="LEAF_YELLOWING" id="p11_f3">
+                                    <label class="form-check-label small fw-bold" for="p11_f3">
+                                        <i class="fas fa-sun text-warning me-1" style="font-size:0.65rem;"></i>Leaf Yellowing (Y)
+                                    </label>
+                                    <small class="d-block text-muted" style="font-size:0.7rem;">Chlorosis / loss of chlorophyll</small>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="form-check p-2 bg-white border rounded">
+                                    <input class="form-check-input p11_fact_chk" type="checkbox" value="WATERLOGGED" id="p11_f4">
+                                    <label class="form-check-label small fw-bold" for="p11_f4">
+                                        <i class="fas fa-water text-primary me-1" style="font-size:0.65rem;"></i>Waterlogged Soil (W)
+                                    </label>
+                                    <small class="d-block text-muted" style="font-size:0.7rem;">Standing water around root zone</small>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="form-check p-2 bg-white border rounded">
+                                    <input class="form-check-input p11_fact_chk" type="checkbox" value="INSECTS_VISIBLE" id="p11_f5">
+                                    <label class="form-check-label small fw-bold" for="p11_f5">
+                                        <i class="fas fa-bug text-danger me-1" style="font-size:0.65rem;"></i>Insects / Pests (I)
+                                    </label>
+                                    <small class="d-block text-muted" style="font-size:0.7rem;">Sucking aphids, jassids, whiteflies</small>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="form-check p-2 bg-white border rounded">
+                                    <input class="form-check-input p11_fact_chk" type="checkbox" value="LEAF_CURLING" id="p11_f6">
+                                    <label class="form-check-label small fw-bold" for="p11_f6">
+                                        <i class="fas fa-compress-arrows-alt text-secondary me-1" style="font-size:0.65rem;"></i>Leaf Curling (C)
+                                    </label>
+                                    <small class="d-block text-muted" style="font-size:0.7rem;">Upward curling margins or wilting</small>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="form-check p-2 bg-white border rounded">
+                                    <input class="form-check-input p11_fact_chk" type="checkbox" value="POWDERY_RESIDUE" id="p11_f7">
+                                    <label class="form-check-label small fw-bold" for="p11_f7">
+                                        <i class="fas fa-snowflake text-info me-1" style="font-size:0.65rem;"></i>White Powdery Residue (M)
+                                    </label>
+                                    <small class="d-block text-muted" style="font-size:0.7rem;">Powdery mildew fungal growth</small>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row g-3 align-items-center">
+                            <div class="col-md-6">
+                                <label class="form-label fw-bold small"><i class="fas fa-bullseye text-primary me-1"></i>Target Query to Prove / Derive:</label>
+                                <select id="p11_query" class="form-select form-select-sm">
+                                    <option value="FUNGAL_RISK" selected>FUNGAL_RISK: Flag Possible Fungal Disease Risk</option>
+                                    <option value="EXPERT_CONSULT">EXPERT_CONSULT: Recommend Expert KVK Consultation</option>
+                                    <option value="VIRAL_VECTOR_RISK">VIRAL_VECTOR_RISK: Cotton Leaf Curl Virus Risk</option>
+                                    <option value="ROOT_ROT_RISK">ROOT_ROT_RISK: Severe Root Rot Danger</option>
+                                    <option value="INSPECT_LEAVES">INSPECT_LEAVES: Inspect Leaves with Hand Lens</option>
+                                    <option value="APPLY_NEEM_BIO">APPLY_NEEM_BIO: Apply Organic Neem Bio-Spray</option>
+                                    <option value="ISOLATE_DRAIN">ISOLATE_DRAIN: Dig Field Drainage Furrows</option>
+                                    <option value="POWDERY_MILDEW_ALERT">POWDERY_MILDEW_ALERT: Active Powdery Mildew</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6 d-flex align-items-end gap-2">
+                                <button type="button" class="btn btn-sm btn-success fw-bold py-2 px-3" onclick="window.runP11()">
+                                    <i class="fas fa-play me-1"></i> Analyze Field &amp; Reason Rules
+                                </button>
+                                <button type="button" class="btn btn-sm btn-outline-secondary py-2" onclick="window.resetP11()">
+                                    <i class="fas fa-redo me-1"></i> Reset
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- One-Click Preset Scenarios for Students -->
+                        <div class="mt-3 pt-2 border-top d-flex flex-wrap align-items-center gap-2">
+                            <span class="small fw-bold text-secondary">Demo Scenarios:</span>
+                            <button type="button" class="btn btn-sm btn-outline-success" onclick="window.loadP11Scenario(1)">
+                                1. Leaf Spots + Humidity (Fungal Risk)
+                            </button>
+                            <button type="button" class="btn btn-sm btn-outline-danger" onclick="window.loadP11Scenario(2)">
+                                2. Whiteflies + Curling (Leaf Curl Virus)
+                            </button>
+                            <button type="button" class="btn btn-sm btn-outline-warning" onclick="window.loadP11Scenario(3)">
+                                3. Waterlogging + Yellowing (Root Rot)
+                            </button>
+                            <button type="button" class="btn btn-sm btn-outline-info" onclick="window.loadP11Scenario(4)">
+                                4. Powdery Mildew Infection
+                            </button>
+                            <button type="button" class="btn btn-sm btn-outline-secondary" onclick="window.loadP11Scenario(5)">
+                                5. Healthy Field Baseline
+                            </button>
+                        </div>
+                    </div>
+
+                    {% elif p.id == 12 %}
+                    <div class="delivery-banner mb-3" style="background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 50%, #0d9488 100%);">
+                        <div class="fw-bold">📊 AI LEARNING MODEL COMPARISON LAB (STUDENT PERFORMANCE DATASET)</div>
+                        <div class="small opacity-90">Benchmark Supervised Learning: k-NN · Decision Tree · Naive Bayes · Perceptron</div>
+                    </div>
+
+                    <div class="p-3 bg-light border rounded-3 mb-3">
+                        <!-- Step 1: Dataset Selection & Upload -->
+                        <div class="row g-3 mb-3 align-items-center">
+                            <div class="col-md-5">
+                                <label class="form-label fw-bold small"><i class="fas fa-database text-primary me-1"></i>Dataset Selection:</label>
+                                <select id="p12_dataset_select" class="form-select form-select-sm" onchange="window.onP12DatasetChange()">
+                                    <option value="student" selected>UCI Student Performance Dataset (395 records · Math &amp; Portuguese)</option>
+                                    <option value="iris">UCI Iris Flower Dataset (150 records · 3-Class Toy Dataset)</option>
+                                    <option value="custom">Upload Custom CSV Dataset...</option>
+                                </select>
+                            </div>
+
+                            <div class="col-md-7">
+                                <div id="p12_dataset_hud" class="d-flex flex-wrap gap-2 align-items-center mt-3 mt-md-0">
+                                    <span class="badge bg-white text-dark border p-2" id="p12_hud_rows"><i class="fas fa-table me-1 text-primary"></i>Records: <b>395</b></span>
+                                    <span class="badge bg-white text-dark border p-2" id="p12_hud_cols"><i class="fas fa-columns me-1 text-success"></i>Features: <b>9 selected</b></span>
+                                    <span class="badge bg-white text-dark border p-2" id="p12_hud_target"><i class="fas fa-bullseye me-1 text-danger"></i>Target: <b>pass_fail</b></span>
+                                    <span class="badge bg-success-subtle text-success border border-success p-2" id="p12_hud_dist">Pass: 276 | Fail: 119</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Custom CSV Upload Panel (Collapsible) -->
+                        <div id="p12_upload_box" class="p-2 mb-3 bg-white border rounded d-none">
+                            <label class="form-label fw-bold small mb-1"><i class="fas fa-file-upload text-info me-1"></i>Upload Your Custom CSV File:</label>
+                            <div class="d-flex gap-2">
+                                <input type="file" id="p12_csv_file" class="form-control form-control-sm" accept=".csv">
+                                <button type="button" class="btn btn-sm btn-outline-primary" onclick="window.uploadCustomP12CSV()">
+                                    <i class="fas fa-upload me-1"></i> Parse CSV
+                                </button>
+                            </div>
+                            <small class="text-muted d-block mt-1" style="font-size:0.75rem;">Supports clean tabular CSV files with numerical or categorical features.</small>
+                        </div>
+
+                        <!-- Step 2: Feature Selection & Model Parameters Grid -->
+                        <div class="card p-3 bg-white border mb-3">
+                            <div class="row g-3">
+                                <!-- Feature Checkboxes -->
+                                <div class="col-md-7">
+                                    <div class="d-flex justify-content-between align-items-center mb-1">
+                                        <label class="form-label fw-bold small mb-0"><i class="fas fa-check-square text-success me-1"></i>Selected Input Features (X):</label>
+                                        <small class="text-muted" style="font-size:0.75rem;"><i class="fas fa-shield-alt text-warning me-1"></i>G3 excluded (prevents data leakage)</small>
+                                    </div>
+                                    <div id="p12_features_container" class="d-flex flex-wrap gap-2 p-2 border rounded bg-light" style="max-height: 110px; overflow-y: auto;">
+                                        <!-- Injected dynamically by JS -->
+                                    </div>
+                                </div>
+
+                                <!-- Target Column & Train Split -->
+                                <div class="col-md-5">
+                                    <div class="row g-2">
+                                        <div class="col-6">
+                                            <label class="form-label fw-bold small mb-1">Target Column (y):</label>
+                                            <select id="p12_target_col" class="form-select form-select-sm">
+                                                <option value="pass_fail" selected>pass_fail (Pass / Fail)</option>
+                                            </select>
+                                        </div>
+                                        <div class="col-6">
+                                            <label class="form-label fw-bold small mb-1">Test Split Ratio:</label>
+                                            <select id="p12_test_split" class="form-select form-select-sm">
+                                                <option value="0.20" selected>20% Test (80% Train)</option>
+                                                <option value="0.25">25% Test (75% Train)</option>
+                                                <option value="0.30">30% Test (70% Train)</option>
+                                            </select>
+                                        </div>
+                                        <div class="col-6 mt-2">
+                                            <label class="form-label fw-bold small mb-1">Random Seed:</label>
+                                            <input type="number" id="p12_seed" class="form-control form-control-sm" value="42">
+                                        </div>
+                                        <div class="col-6 mt-2">
+                                            <label class="form-label fw-bold small mb-1">Scaling Strategy:</label>
+                                            <input type="text" class="form-control form-control-sm bg-light text-muted" value="StandardScaler (k-NN &amp; Perceptron)" readonly>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Step 3: Algorithm Selection & Hyperparameters -->
+                        <div class="card p-3 bg-white border mb-3">
+                            <label class="form-label fw-bold small mb-2"><i class="fas fa-brain text-purple me-1"></i>Select Machine Learning Algorithms to Benchmark:</label>
+                            <div class="row g-3">
+                                <div class="col-md-3">
+                                    <div class="p-2 border rounded bg-light">
+                                        <div class="form-check">
+                                            <input class="form-check-input p12_algo_chk" type="checkbox" value="k-NN" id="p12_algo_knn" checked>
+                                            <label class="form-check-label fw-bold small" for="p12_algo_knn">k-NN (Neighbors)</label>
+                                        </div>
+                                        <div class="mt-2 d-flex align-items-center gap-1">
+                                            <small class="text-muted" style="font-size:0.75rem;">Neighbors k:</small>
+                                            <input type="number" id="p12_knn_k" class="form-control form-control-sm py-0" style="width:65px;" value="5" min="1" max="15">
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="col-md-3">
+                                    <div class="p-2 border rounded bg-light">
+                                        <div class="form-check">
+                                            <input class="form-check-input p12_algo_chk" type="checkbox" value="Decision Tree" id="p12_algo_dt" checked>
+                                            <label class="form-check-label fw-bold small" for="p12_algo_dt">Decision Tree</label>
+                                        </div>
+                                        <div class="mt-2 d-flex align-items-center gap-1">
+                                            <small class="text-muted" style="font-size:0.75rem;">Max Depth:</small>
+                                            <input type="number" id="p12_tree_depth" class="form-control form-control-sm py-0" style="width:65px;" value="4" min="2" max="10">
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="col-md-3">
+                                    <div class="p-2 border rounded bg-light">
+                                        <div class="form-check">
+                                            <input class="form-check-input p12_algo_chk" type="checkbox" value="Naive Bayes" id="p12_algo_nb" checked>
+                                            <label class="form-check-label fw-bold small" for="p12_algo_nb">Gaussian Naive Bayes</label>
+                                        </div>
+                                        <small class="text-muted d-block mt-2" style="font-size:0.72rem;">Bayesian conditional independence</small>
+                                    </div>
+                                </div>
+
+                                <div class="col-md-3">
+                                    <div class="p-2 border rounded bg-light">
+                                        <div class="form-check">
+                                            <input class="form-check-input p12_algo_chk" type="checkbox" value="Perceptron" id="p12_algo_perc" checked>
+                                            <label class="form-check-label fw-bold small" for="p12_algo_perc">Linear Perceptron</label>
+                                        </div>
+                                        <div class="mt-2 d-flex align-items-center gap-1">
+                                            <small class="text-muted" style="font-size:0.75rem;">Max Iter:</small>
+                                            <input type="number" id="p12_perc_iter" class="form-control form-control-sm py-0" style="width:75px;" value="1000" min="100" max="5000">
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Action Buttons -->
+                        <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
+                            <div class="d-flex flex-wrap gap-2">
+                                <button type="button" class="btn btn-sm btn-primary fw-bold px-3 py-2" onclick="window.runP12Benchmark()">
+                                    <i class="fas fa-play me-1"></i> Train Models &amp; Compare Performance
+                                </button>
+                                <a href="/api/practical/12/export-csv" class="btn btn-sm btn-outline-success py-2">
+                                    <i class="fas fa-file-csv me-1"></i> Export Report (CSV)
+                                </a>
+                                <button type="button" class="btn btn-sm btn-outline-secondary py-2" onclick="window.resetP12Experiment()">
+                                    <i class="fas fa-redo me-1"></i> Reset Experiment
+                                </button>
+                            </div>
+
+                            <div class="d-flex flex-wrap align-items-center gap-1">
+                                <span class="small fw-bold text-muted">Presets:</span>
+                                <button type="button" class="btn btn-sm btn-outline-primary py-1 px-2" style="font-size:0.75rem;" onclick="window.loadP12Scenario(1)">
+                                    Student (80/20)
+                                </button>
+                                <button type="button" class="btn btn-sm btn-outline-info py-1 px-2" style="font-size:0.75rem;" onclick="window.loadP12Scenario(2)">
+                                    Iris (3-Class)
+                                </button>
+                                <button type="button" class="btn btn-sm btn-outline-dark py-1 px-2" style="font-size:0.75rem;" onclick="window.loadP12Scenario(3)">
+                                    Tuned k=7 &amp; Depth=3
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Step 4: Interactive Student Outcome Predictor -->
+                        <div class="mt-3 pt-3 border-top" id="p12_predict_section">
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <h6 class="fw-bold small mb-0"><i class="fas fa-user-graduate text-primary me-1"></i>Test Interactive Student Profile (Real-Time Prediction):</h6>
+                                <span class="badge bg-light text-muted border" style="font-size:0.7rem;">Evaluates profile across all trained models</span>
+                            </div>
+                            <div class="row g-2 align-items-center" id="p12_student_inputs_row">
+                                <div class="col-md-2 col-6">
+                                    <label class="form-label small fw-bold mb-0">Study Time:</label>
+                                    <select id="p12_in_studytime" class="form-select form-select-sm">
+                                        <option value="1">1: &lt; 2 hrs/wk</option>
+                                        <option value="2" selected>2: 2 - 5 hrs/wk</option>
+                                        <option value="3">3: 5 - 10 hrs/wk</option>
+                                        <option value="4">4: &gt; 10 hrs/wk</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-2 col-6">
+                                    <label class="form-label small fw-bold mb-0">Past Failures:</label>
+                                    <select id="p12_in_failures" class="form-select form-select-sm">
+                                        <option value="0" selected>0 failures</option>
+                                        <option value="1">1 failure</option>
+                                        <option value="2">2 failures</option>
+                                        <option value="3">3 failures</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-2 col-6">
+                                    <label class="form-label small fw-bold mb-0">Absences:</label>
+                                    <input type="number" id="p12_in_absences" class="form-control form-control-sm" value="4" min="0" max="75">
+                                </div>
+                                <div class="col-md-2 col-6">
+                                    <label class="form-label small fw-bold mb-0">Mother Ed (Medu):</label>
+                                    <select id="p12_in_medu" class="form-select form-select-sm">
+                                        <option value="0">0: None</option>
+                                        <option value="1">1: Primary</option>
+                                        <option value="2">2: 5th-9th</option>
+                                        <option value="3" selected>3: Secondary</option>
+                                        <option value="4">4: Higher Ed</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-2 col-6">
+                                    <label class="form-label small fw-bold mb-0">Father Ed (Fedu):</label>
+                                    <select id="p12_in_fedu" class="form-select form-select-sm">
+                                        <option value="0">0: None</option>
+                                        <option value="1">1: Primary</option>
+                                        <option value="2">2: 5th-9th</option>
+                                        <option value="3" selected>3: Secondary</option>
+                                        <option value="4">4: Higher Ed</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-2 col-12 d-flex align-items-end">
+                                    <button type="button" class="btn btn-sm btn-success w-100 fw-bold" onclick="window.runP12SinglePredict()">
+                                        <i class="fas fa-magic me-1"></i> Predict Outcome
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Hidden legacy inputs to maintain 100% backward test compatibility -->
+                        <div class="d-none">
+                            <input type="number" id="p12_hours" value="22.0">
+                            <input type="number" id="p12_att" value="88.0">
+                            <input type="number" id="p12_assign" value="85.0">
+                            <input type="number" id="p12_score" value="78.0">
+                        </div>
+                    </div>
+                    {% endif %}
+            </div>
+
+            {% if p.id == 4 %}
+            <div id="p4_arena_root" class="arena-root">
+                <!-- Game boards injected by JS -->
+            </div>
+            <div id="p4_stats_container" class="mt-2"></div>
+            {% endif %}
+
+            <h6 class="fw-bold mb-2"><i class="fas fa-film me-2" style="color:var(--teal)"></i>Animated UI Program Output</h6>
+            <div class="output-stage" id="p{{ p.id }}_output_container">
+                <div class="output-empty">
+                    <i class="fas fa-play-circle fa-2x mb-2 d-block" style="color:var(--teal)"></i>
+                    {% if p.id == 4 %}
+                    Select a game in the AI Game Arena — play vs Minimax / Alpha-Beta and view AI performance.
+                    {% else %}
+                    Click <b>Run Algorithm</b> to see animated real-life UI output.
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="nonUiModePanel" class="mode-panel" hidden>
+        <div class="panel-card">
+            <div class="sandbox-title">
+                <div>
+                    <div class="fw-bold"><i class="fas fa-terminal me-2 text-success"></i>Non-UI Console Program</div>
+                    <small class="text-muted">Standalone script: <code>{{ p.non_ui_file }}</code></small>
+                </div>
+                <div class="d-flex flex-wrap gap-2">
+                    <button class="btn btn-sm btn-outline-custom btn-copy-code" data-target-code="nonUiCodeBlock">
+                        <i class="fas fa-copy me-1"></i> Copy Code
+                    </button>
+                    <button type="button" id="btnRunConsole" class="btn btn-sm btn-primary-custom" onclick="window.runConsoleProgram({{ p.id }})">
+                        <i class="fas fa-play me-1"></i> Run Non-UI Program
+                    </button>
+                </div>
+            </div>
+
+            <div class="alert alert-light border small font-monospace mb-3">
+                <i class="fas fa-terminal me-2"></i><b>How to Run locally:</b> python {{ p.non_ui_path }}
+            </div>
+
+            <div class="code-wrapper">
+                <div class="code-header">
+                    <span>{{ p.non_ui_file }}</span>
+                    <span>Full Source</span>
+                </div>
+                <pre class="code-pre" id="nonUiCodeBlock">{{ non_ui_code }}</pre>
+            </div>
+
+            <h6 class="fw-bold mt-4 mb-2">Important Functions</h6>
+            <div class="table-responsive mb-4">
+                <table class="table table-bordered table-custom">
+                    <thead>
+                        <tr><th>Function / Class</th><th>Purpose</th></tr>
+                    </thead>
+                    <tbody>
+                        {% for fn in p.code_functions %}
+                        <tr>
+                            <td><code>{{ fn.name }}</code></td>
+                            <td>{{ fn.purpose }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            <h6 class="fw-bold mb-2"><i class="fas fa-desktop me-2 text-success"></i>Non-UI Program Output</h6>
+            <div class="console-panel">
+                <div class="console-toolbar">
+                    <span>python {{ p.non_ui_path }}</span>
+                    <span id="consoleStatus">Ready</span>
+                </div>
+                <pre class="console-body" id="consoleOutput"><span class="console-placeholder">Click “Run Non-UI Program” to execute the standalone script and see console output here.</span></pre>
+            </div>
+        </div>
+    </div>
+
+    <ul class="nav nav-tabs nav-tabs-custom mt-2" id="practicalTab" role="tablist">
+        <li class="nav-item" role="presentation">
+            <button class="nav-link active" id="theory-tab" data-bs-toggle="tab" data-bs-target="#tab-theory" type="button" role="tab">
+                <i class="fas fa-book-reader me-1"></i> Theory &amp; Algorithm
+            </button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link" id="report-tab" data-bs-toggle="tab" data-bs-target="#tab-report" type="button" role="tab">
+                <i class="fas fa-clipboard-check me-1"></i> Report &amp; Viva
+            </button>
+        </li>
+    </ul>
+
+    <div class="tab-content" id="practicalTabContent">
+        <div class="tab-pane fade show active" id="tab-theory" role="tabpanel">
+            <div class="panel-card">
+<!-- Section 1: Definition -->
+                <div class="mb-4">
+                    <h5 class="fw-bold text-primary"><i class="fas fa-bullseye me-2"></i>Section 1 – Practical Definition</h5>
+                    <p class="fs-6 lead bg-light p-3 rounded border">{{ p.syllabus_definition }}</p>
+                </div>
+
+                <!-- Section 2: Learning Outcomes -->
+                <div class="mb-4">
+                    <h5 class="fw-bold text-primary"><i class="fas fa-graduation-cap me-2"></i>Section 2 – What Will Students Learn?</h5>
+                    <ul class="list-group list-group-flush">
+                        {% for item in p.learning_outcomes %}
+                        <li class="list-group-item px-0"><i class="fas fa-check-circle text-success me-2"></i>{{ item }}</li>
+                        {% endfor %}
+                    </ul>
+                </div>
+
+                <!-- Section 3: Simple Explanation -->
+                <div class="mb-4">
+                    <h5 class="fw-bold text-primary"><i class="fas fa-comment-alt me-2"></i>Section 3 – Simple Explanation</h5>
+                    <p class="text-secondary">{{ p.simple_explanation }}</p>
+                </div>
+
+                <!-- Section 4: Why Do We Need It? -->
+                <div class="mb-4">
+                    <h5 class="fw-bold text-primary"><i class="fas fa-question-circle me-2"></i>Section 4 – Why Do We Need It?</h5>
+                    <p class="text-secondary">{{ p.why_needed }}</p>
+                </div>
+
+                <!-- Section 5: Real-Life Example -->
+                <div class="mb-4">
+                    <h5 class="fw-bold text-primary"><i class="fas fa-building me-2"></i>Section 5 – Real-Life Example</h5>
+                    <div class="p-3 bg-light border-start border-4 border-warning rounded">
+                        <p class="mb-0 text-dark">{{ p.real_life_example }}</p>
+                    </div>
+                </div>
+
+                <!-- Section 6: Where Do We Use It? -->
+                <div class="mb-4">
+                    <h5 class="fw-bold text-primary"><i class="fas fa-industry me-2"></i>Section 6 – Where Do We Use It?</h5>
+                    <div class="row g-2">
+                        {% for app in p.where_used %}
+                        <div class="col-md-6">
+                            <div class="p-2 border rounded bg-white shadow-sm small">
+                                <i class="fas fa-arrow-circle-right text-info me-2"></i>{{ app }}
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <!-- Section 7: Python Libraries Table -->
+                <div class="mb-4">
+                    <h5 class="fw-bold text-primary"><i class="fas fa-cubes me-2"></i>Section 7 – Python Libraries</h5>
+                    <div class="table-responsive">
+                        <table class="table table-bordered table-custom">
+                            <thead>
+                                <tr>
+                                    <th>Library</th>
+                                    <th>Type</th>
+                                    <th>Why Used &amp; Purpose</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for lib in p.libraries %}
+                                <tr>
+                                    <td><code>{{ lib.name }}</code></td>
+                                    <td><span class="badge {% if lib.type == 'Built-in' %}bg-success{% else %}bg-primary{% endif %}">{{ lib.type }}</span></td>
+                                    <td>{{ lib.purpose }}</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Section 8: Installation -->
+                <div class="mb-4">
+                    <h5 class="fw-bold text-primary"><i class="fas fa-download me-2"></i>Section 8 – Installation</h5>
+                    <pre class="bg-dark text-light p-3 rounded font-monospace small mb-0">{{ p.installation }}</pre>
+                </div>
+
+                <!-- Section 9: Step-by-Step Algorithm -->
+                <div class="mb-4">
+                    <h5 class="fw-bold text-primary"><i class="fas fa-list-ol me-2"></i>Section 9 – Step-by-Step Algorithm</h5>
+                    <div class="p-3 bg-light border rounded">
+                        <ol class="mb-0 ps-3">
+                            {% for step in p.algorithm_steps %}
+                            <li class="mb-1 text-dark">{{ step }}</li>
+                            {% endfor %}
+                        </ol>
+                    </div>
+                </div>
+
+                <!-- Section: Advantages & Limitations -->
+                <div class="row g-3 mb-4">
+                    <div class="col-md-6">
+                        <div class="card h-100 border-success">
+                            <div class="card-header bg-success text-white py-2">
+                                <b><i class="fas fa-thumbs-up me-2"></i>Key Advantages</b>
+                            </div>
+                            <div class="card-body">
+                                <ul class="mb-0 ps-3 small">
+                                    {% for adv in p.advantages %}
+                                    <li class="mb-1">{{ adv }}</li>
+                                    {% endfor %}
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="card h-100 border-danger">
+                            <div class="card-header bg-danger text-white py-2">
+                                <b><i class="fas fa-exclamation-triangle me-2"></i>Key Limitations</b>
+                            </div>
+                            <div class="card-body">
+                                <ul class="mb-0 ps-3 small">
+                                    {% for lim in p.limitations %}
+                                    <li class="mb-1">{{ lim }}</li>
+                                    {% endfor %}
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Section: Comparison Matrix -->
+                <div>
+                    <h5 class="fw-bold text-primary mb-3"><i class="fas fa-columns me-2"></i>{{ p.comparison_title }}</h5>
+                    <div class="table-responsive">
+                        <table class="table table-bordered table-custom">
+                            <thead>
+                                <tr>
+                                    {% for h in p.comparison_headers %}
+                                    <th>{{ h }}</th>
+                                    {% endfor %}
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for row in p.comparison_rows %}
+                                <tr>
+                                    {% for cell in row %}
+                                    <td>{% if loop.first %}<b>{{ cell }}</b>{% else %}{{ cell }}{% endif %}</td>
+                                    {% endfor %}
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+            </div>
+        </div>
+        <div class="tab-pane fade" id="tab-report" role="tabpanel">
+            <div class="panel-card">
+<!-- Formal Lab Record Report -->
+                <h5 class="fw-bold text-primary mb-3"><i class="fas fa-file-signature me-2"></i>Formal Practical Laboratory Report</h5>
+                <div class="p-3 bg-light border rounded mb-4">
+                    <p class="mb-2"><b>Aim:</b> {{ p.report_summary.aim }}</p>
+                    <p class="mb-2"><b>Theory:</b> {{ p.report_summary.theory }}</p>
+                    <p class="mb-2"><b>Requirements:</b> {{ p.report_summary.requirements }}</p>
+                    <p class="mb-2"><b>Result:</b> {{ p.report_summary.result }}</p>
+                    <p class="mb-0"><b>Conclusion:</b> {{ p.report_summary.conclusion }}</p>
+                </div>
+
+                <!-- Viva Voce Questions -->
+                <h5 class="fw-bold text-primary mb-3"><i class="fas fa-question-circle me-2"></i>Viva Voce Questions &amp; Model Answers (At least 5)</h5>
+                <div class="accordion" id="vivaAccordion">
+                    {% for q in p.viva_questions %}
+                    <div class="accordion-item mb-2 border rounded">
+                        <h2 class="accordion-header" id="vivaHead{{ loop.index }}">
+                            <button class="accordion-button collapsed py-2" type="button" data-bs-toggle="collapse" data-bs-target="#vivaCollapse{{ loop.index }}">
+                                <b class="me-2">Q{{ loop.index }}:</b> {{ q.q }}
+                            </button>
+                        </h2>
+                        <div id="vivaCollapse{{ loop.index }}" class="accordion-collapse collapse" data-bs-parent="#vivaAccordion">
+                            <div class="accordion-body bg-light py-2 small">
+                                <b class="text-success"><i class="fas fa-check me-1"></i> Answer:</b> {{ q.a }}
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+
+            </div>
+        </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+    document.addEventListener("DOMContentLoaded", () => {
+        window.PracticalRunner.init({{ p.id }});
+        if (window.initUiModeToggle) window.initUiModeToggle();
+        if (location.hash === "#theory") {
+            const tab = document.getElementById("theory-tab");
+            if (tab) bootstrap.Tab.getOrCreateInstance(tab).show();
+        }
+    });
+</script>
+{% endblock %}

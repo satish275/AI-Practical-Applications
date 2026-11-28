@@ -1,0 +1,22 @@
+[
+  {
+    "id": "TICKET-101",
+    "text": "My fiber internet connection is completely down and modem has red blinking lights.",
+    "category": "Technical Support"
+  },
+  {
+    "id": "TICKET-102",
+    "text": "I was double billed on my credit card statement this month for subscription plan.",
+    "category": "Billing & Payments"
+  },
+  {
+    "id": "TICKET-103",
+    "text": "Cannot reset password and SMS two-factor verification code is not arriving.",
+    "category": "Account & Security"
+  },
+  {
+    "id": "TICKET-104",
+    "text": "What are your business operating hours and city center branch locations?",
+    "category": "General Inquiry"
+  }
+]

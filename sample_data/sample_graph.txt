@@ -1,0 +1,12 @@
+# Practical 2 Sample Graph (City Highway Network)
+# Format: Source Destination Travel_Cost_KM
+A B 4
+A C 2
+B D 5
+B E 10
+C D 8
+C F 3
+D G 6
+E G 2
+F D 2
+F G 7
