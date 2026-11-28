@@ -18,7 +18,7 @@ with experiment:
     if st.button("Run value iteration", type="primary"):
         values = logic.value_iteration()
         st.subheader("State values")
-        st.dataframe([[("WALL" if (r, c) in logic.WALLS else round(values[(r, c)], 3)) for c in range(logic.COLS)] for r in range(logic.ROWS)], hide_index=True, use_container_width=True)
+        st.dataframe([[("WALL" if (r, c) in logic.WALLS else f"{values[(r, c)]:.3f}") for c in range(logic.COLS)] for r in range(logic.ROWS)], hide_index=True, alt="Value estimates for each grid world state")
         policy = []
         for r in range(logic.ROWS):
             row = []
