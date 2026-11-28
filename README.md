@@ -17,6 +17,10 @@ A collection of 12 runnable Artificial Intelligence practicals, with a Flask web
 11. Propositional logic inference
 12. Supervised learning model comparison
 
+## Separate practical files
+
+Twelve individual, terminal-runnable programs are in [standalone_practicals](standalone_practicals/README.md). They include the hospital A* delivery robot and Tic-Tac-Toe game from the supplied Practical 3 and 4 PDF.
+
 ## Run the web application
 
 Requires Python 3.10 or newer.
