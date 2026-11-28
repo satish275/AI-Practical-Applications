@@ -10,7 +10,7 @@ learn, experiment, viva = st.tabs(["Learn", "Plan delivery", "Viva"])
 with learn:
     st.latex(r"f(n)=g(n)+h(n)")
     st.write("g(n) is the travel cost already paid. h(n) estimates the remaining distance. A* expands the location with the smallest estimated total.")
-    st.graphviz_chart('graph hospital { Pharmacy -- Reception [label="2"]; Pharmacy -- Ward_A [label="4"]; Reception -- Ward_B [label="3"]; Reception -- Emergency [label="5"]; Ward_A -- Ward_B [label="2"]; Ward_A -- ICU [label="7"]; Ward_B -- Ward_C [label="3"]; Emergency -- Ward_C [label="2"]; Ward_C -- ICU [label="3"]; }')
+    st.graphviz_chart('graph hospital { Pharmacy -- Reception [label="2"]; Pharmacy -- Ward_A [label="4"]; Reception -- Ward_B [label="3"]; Reception -- Emergency [label="5"]; Ward_A -- Ward_B [label="2"]; Ward_A -- ICU [label="7"]; Ward_B -- Ward_C [label="3"]; Emergency -- Ward_C [label="2"]; Ward_C -- ICU [label="3"]; }', alt="Hospital locations and corridor travel costs")
 with experiment:
     places = list(GRAPH)
     c1, c2, c3 = st.columns(3)
@@ -24,7 +24,7 @@ with experiment:
         for kind in kinds:
             path, cost, expanded = a_star(start, goal, kind)
             results.append({"Heuristic": kind.title(), "Route": " → ".join(path), "Travel cost": cost, "Expanded": expanded})
-        st.dataframe(results, use_container_width=True, hide_index=True)
+        st.dataframe(results, hide_index=True, alt="A-star route and expansion count for each heuristic")
         st.success(f"Selected route: {results[kinds.index(heuristic)]['Route']}" if heuristic in kinds else f"Best route cost: {results[0]['Travel cost']}")
         st.caption("Zero heuristic is equivalent to Uniform-Cost Search.")
 with viva:

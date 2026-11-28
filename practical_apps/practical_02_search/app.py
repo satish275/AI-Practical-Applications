@@ -10,7 +10,7 @@ learn, experiment, viva = st.tabs(["Learn", "Find a route", "Viva"])
 with learn:
     st.write("BFS explores by number of edges, DFS follows a deep branch, and UCS expands the route with the least accumulated travel time.")
     st.code("BFS: queue (first in, first out)\nDFS: stack (last in, first out)\nUCS: priority queue ordered by path cost g(n)", language="text")
-    st.graphviz_chart('graph campus { Hostel -- Canteen [label="2"]; Hostel -- MainBldg [label="4"]; Canteen -- Library [label="3"]; Canteen -- Garden [label="5"]; Library -- ExamHall [label="2"]; Library -- Garden [label="2"]; MainBldg -- Garden [label="3"]; Garden -- ExamHall [label="4"]; }')
+    st.graphviz_chart('graph campus { Hostel -- Canteen [label="2"]; Hostel -- MainBldg [label="4"]; Canteen -- Library [label="3"]; Canteen -- Garden [label="5"]; Library -- ExamHall [label="2"]; Library -- Garden [label="2"]; MainBldg -- Garden [label="3"]; Garden -- ExamHall [label="4"]; }', alt="Campus road graph with travel times")
 with experiment:
     places = list(CAMPUS)
     c1, c2, c3 = st.columns(3)

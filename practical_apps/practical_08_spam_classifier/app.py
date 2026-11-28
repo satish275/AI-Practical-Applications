@@ -11,7 +11,7 @@ with learn:
     st.write("Multinomial Naive Bayes estimates word probabilities for each class. Laplace smoothing gives unseen words a small nonzero probability.")
     st.code("score(class) = log prior + sum(log word likelihoods)\nChoose the class with the largest score", language="text")
     st.metric("Training examples", len(MESSAGES))
-    st.dataframe([{"Message": m, "Label": label} for m, label in zip(MESSAGES, LABELS)], hide_index=True, use_container_width=True)
+    st.dataframe([{"Message": m, "Label": label} for m, label in zip(MESSAGES, LABELS)], hide_index=True, alt="Labeled sample messages used to train the spam classifier")
 with experiment:
     message = st.text_area("Enter a message", placeholder="Example: claim your free prize today")
     if st.button("Classify", type="primary"):

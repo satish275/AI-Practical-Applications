@@ -25,7 +25,7 @@ with play:
         for c in range(3):
             i = 3*r+c
             text = board[i] if board[i] != " " else str(i + 1)
-            if cols[c].button(text, key=f"cell_{i}", use_container_width=True, disabled=(board[i] != " " or result is not None)):
+            if cols[c].button(text, key=f"cell_{i}", width="stretch", disabled=(board[i] != " " or result is not None)):
                 board[i] = "O"
                 if score(board) is None:
                     move = best_move(board, prune=(mode == "Alpha-Beta"))

@@ -11,7 +11,7 @@ with learn:
     st.write("An expert system stores facts and IF-THEN rules. It matches the facts supplied by a user and returns the conclusions of matching rules.")
     st.code("IF no_internet AND wifi_on\nTHEN suggest restarting the router", language="text")
     st.write("Available rules")
-    st.dataframe([{"IF": " AND ".join(sorted(conditions)), "THEN": advice} for conditions, advice in RULES], hide_index=True, use_container_width=True)
+    st.dataframe([{"IF": " AND ".join(sorted(conditions)), "THEN": advice} for conditions, advice in RULES], hide_index=True, alt="Troubleshooting rules and their suggested conclusions")
 with experiment:
     symptoms = st.multiselect("Select the observed symptoms", [
         "no_power", "power_light_off", "power_light_on", "screen_blank",

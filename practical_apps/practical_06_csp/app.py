@@ -10,7 +10,7 @@ learn, experiment, viva = st.tabs(["Learn", "Solve map", "Viva"])
 with learn:
     st.write("A CSP has variables, domains, and constraints. Here, regions are variables, colors are domain values, and adjacent regions must differ.")
     st.code("Choose an uncolored region\nTry a color that conflicts with no neighbor\nBacktrack if a conflict appears", language="text")
-    st.graphviz_chart('graph australia { WA -- NT; WA -- SA; NT -- SA; NT -- QLD; SA -- QLD; SA -- NSW; SA -- V; QLD -- NSW; NSW -- V; }')
+    st.graphviz_chart('graph australia { WA -- NT; WA -- SA; NT -- SA; NT -- QLD; SA -- QLD; SA -- NSW; SA -- V; QLD -- NSW; NSW -- V; }', alt="Adjacency graph of Australian states and territories")
 with experiment:
     palette = st.selectbox("Available colors", [3, 4], format_func=lambda n: f"{n} colors")
     logic.COLORS = ("Red", "Green", "Blue", "Gold")[:palette]
@@ -22,7 +22,7 @@ with experiment:
             cols = st.columns(4)
             for i, (region, color) in enumerate(solution.items()):
                 cols[i % 4].markdown(f'<div class="region" style="background:{color_hex[color]}">{region}<br>{color}</div>', unsafe_allow_html=True)
-            st.dataframe([{"Region": r, "Color": c, "Neighbors": ", ".join(sorted(logic.NEIGHBORS[r]))} for r, c in solution.items()], hide_index=True, use_container_width=True)
+            st.dataframe([{"Region": r, "Color": c, "Neighbors": ", ".join(sorted(logic.NEIGHBORS[r]))} for r, c in solution.items()], hide_index=True, alt="Map coloring solution and neighboring regions")
             valid = all(solution[r] != solution[n] for r, ns in logic.NEIGHBORS.items() for n in ns)
             st.metric("Constraint check", "PASS" if valid else "FAIL")
         else:

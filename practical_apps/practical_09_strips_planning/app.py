@@ -10,7 +10,7 @@ learn, experiment, viva = st.tabs(["Learn", "Plan actions", "Viva"])
 with learn:
     st.write("STRIPS represents a world with facts. Each action has preconditions and effects. A planner searches for actions that transform the start facts into the goal facts.")
     st.code("Move: precondition = robot at adjacent cell\nPick: precondition = robot and box at same cell\nDrop: effect = box at robot location", language="text")
-    st.graphviz_chart('graph warehouse { A -- B -- C; }')
+    st.graphviz_chart('graph warehouse { A -- B -- C; }', alt="Three connected warehouse locations")
 with experiment:
     c1, c2 = st.columns(2)
     box_start = c1.selectbox("Box starts at", ["A", "B", "C"], index=1)
@@ -21,7 +21,7 @@ with experiment:
             st.error("No plan exists for this setup.")
         else:
             st.success(f"Goal reached in {len(steps)} actions.")
-            st.dataframe([{"Step": i, "Action": action} for i, action in enumerate(steps, 1)], hide_index=True, use_container_width=True)
+            st.dataframe([{"Step": i, "Action": action} for i, action in enumerate(steps, 1)], hide_index=True, alt="Ordered plan of robot actions")
             st.caption("The robot begins at the box so that the initial state satisfies the pickup precondition.")
 with viva:
     st.markdown("**1. What is a precondition?** A fact that must be true before an action can run.")

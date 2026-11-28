@@ -28,7 +28,7 @@ with experiment:
     sample = (point, width)
     st.write(f"k-NN predicts **{knn_predict(train, sample, k=k)}**")
     st.write(f"Decision tree predicts **{tree_predict(tree, sample)}**")
-    st.dataframe([{"Measurement 1": x[0], "Measurement 2": x[1], "Class": y} for x, y in DATA], hide_index=True, use_container_width=True)
+    st.dataframe([{"Measurement 1": x[0], "Measurement 2": x[1], "Class": y} for x, y in DATA], hide_index=True, alt="Toy flower measurements and their classes")
 with viva:
     st.markdown("**1. What is k in k-NN?** The number of nearby samples used to vote.")
     st.markdown("**2. What is overfitting?** Learning training detail that does not generalize to new samples.")

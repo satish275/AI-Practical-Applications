@@ -18,7 +18,7 @@ with learn:
 with experiment:
     count = st.slider("Room length", 3, 10, 5)
     dirty = st.multiselect("Choose dirty tiles", list(range(count)), default=list(dict.fromkeys([0, 2, count-1])), format_func=lambda i: f"Tile {i+1}")
-    if st.button("Run cleaning pass", type="primary", use_container_width=True):
+    if st.button("Run cleaning pass", type="primary", width="stretch"):
         room = ["Dirty" if i in dirty else "Clean" for i in range(count)]
         rows = []
         cols = st.columns(count)
@@ -30,7 +30,7 @@ with experiment:
             color = "#7c2d35" if percept == "Dirty" else "#155d56"
             label = "🟤 DIRTY" if percept == "Dirty" else "🟢 CLEAN"
             cols[i].markdown(f'<div class="tile" style="background:{color}">{label}<br>Robot {action}</div>', unsafe_allow_html=True)
-        st.dataframe(rows, use_container_width=True, hide_index=True)
+        st.dataframe(rows, hide_index=True, alt="Cleaning actions and resulting tile states")
         st.success(f"Goal reached: {all(tile == 'Clean' for tile in room)}")
 with viva:
     st.markdown("**1. What is an agent?** Something that observes its environment and takes actions.")

@@ -9,7 +9,7 @@ st.markdown('<div class="hero"><h1>🌦️ Practical 7 · Bayesian Network</h1><
 learn, experiment, viva = st.tabs(["Learn", "Run inference", "Viva"])
 with learn:
     st.write("A Bayesian network represents conditional dependencies. The joint probability is factored into a prior and conditional probability tables.")
-    st.graphviz_chart('digraph weather { Cloudy -> Sprinkler; Cloudy -> Rain; Sprinkler -> WetGrass; Rain -> WetGrass; }')
+    st.graphviz_chart('digraph weather { Cloudy -> Sprinkler; Cloudy -> Rain; Sprinkler -> WetGrass; Rain -> WetGrass; }', alt="Bayesian network dependencies for clouds, sprinkler, rain, and wet grass")
     st.latex(r"P(C,S,R,W)=P(C)P(S\mid C)P(R\mid C)P(W\mid S,R)")
 with experiment:
     with st.expander("Adjust example probability tables", expanded=False):
